@@ -1,0 +1,34 @@
+# SBT build artifacts
+target/
+project/target/
+project/project/
+
+# SBT temp files
+.sbt/
+.ivy2/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# VS Code / Metals
+.bsp/
+.metals/
+.vscode/
+
+# Bloop
+.bloop/
+
+# Environment & secrets
+.env
+*.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
