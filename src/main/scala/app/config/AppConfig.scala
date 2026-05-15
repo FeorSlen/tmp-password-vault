@@ -16,6 +16,7 @@ case class ServerConfig(
 ) derives ConfigReader
 
 case class AppConfig(
-  database: DatabaseConfig,
-  server:   ServerConfig
+  database:      DatabaseConfig,
+  server:        ServerConfig,
+  csvImportPath: Option[String] = None
 ) derives ConfigReader

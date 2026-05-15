@@ -1,0 +1,11 @@
+passwordName,login,password,comment
+github,dev@example.com,gh_pat_abc123XYZ,personal account
+gmail,dev@example.com,G00gleP@ss2024,
+postgres-prod,admin,sup3rS3cr3t!,production database
+figma,designer@corp.com,F1gm@Design99,work figma org
+notion,dev@example.com,N0ti0nP@ss!,team workspace
+github,work@corp.com,gh_pat_work456DEF,
+slack,dev@example.com,Sl@ckT0ken2024,main workspace
+postgres-dev,postgres,devpassword123,local dev db
+npm,dev@example.com,npm_token_xyz789,
+jira,work@corp.com,J1r@C0rp!2024,corp project tracker

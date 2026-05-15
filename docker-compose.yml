@@ -26,16 +26,18 @@ services:
     ports:
       - "${SERVER_PORT:-8080}:8080"
     environment:
-      DB_URL:      jdbc:postgresql://postgres:5432/${POSTGRES_DB:-passwords}
-      DB_USER:     ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      SERVER_HOST: 0.0.0.0
-      SERVER_PORT: 8080
+      DB_URL:            jdbc:postgresql://postgres:5432/${POSTGRES_DB:-passwords}
+      DB_USER:           ${POSTGRES_USER:-postgres}
+      DB_PASSWORD:       ${POSTGRES_PASSWORD:-postgres}
+      SERVER_HOST:       0.0.0.0
+      SERVER_PORT:       8080
+      CSV_IMPORT_PATH:   ${CSV_IMPORT_PATH:-}
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
       - app_logs:/app/logs
+      - ./import.csv:/app/import.csv:ro
 
 networks:
   internal:

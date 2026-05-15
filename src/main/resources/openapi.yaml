@@ -1,0 +1,138 @@
+openapi: 3.0.3
+info:
+  title: Password Vault API
+  version: 0.1.0
+  description: |
+    REST API менеджер паролей с историей изменений.
+    Удаление — безвозвратное. Смена login/passwordName при POST или PUT переводит старую запись в историю.
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /passwords:
+    get:
+      summary: Список активных паролей
+      description: Все параметры необязательны, комбинируются через AND, поиск нечёткий (ILIKE).
+      parameters:
+        - { name: name,     in: query, schema: { type: string } }
+        - { name: login,    in: query, schema: { type: string } }
+        - { name: password, in: query, schema: { type: string } }
+        - { name: comment,  in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PasswordResponse'
+    post:
+      summary: Создать запись
+      description: Если активная запись с таким же passwordName+login уже есть — она деактивируется и уходит в историю.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePasswordRequest'
+      responses:
+        '201':
+          description: Создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResponse'
+
+  /passwords/history:
+    get:
+      summary: История (деактивированные записи)
+      description: Записи с is_active=false, отсортированы по дате создания DESC.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PasswordResponse'
+
+  /passwords/{id}:
+    get:
+      summary: Запись по ID
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResponse'
+        '404':
+          description: Не найдена
+
+    put:
+      summary: Обновить запись (PATCH-семантика)
+      description: |
+        Передавай только поля которые нужно изменить.
+        Если меняется passwordName или login — текущая запись уходит в историю, создаётся новая.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePasswordRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResponse'
+        '404':
+          description: Не найдена
+
+    delete:
+      summary: Удалить безвозвратно
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Удалена
+        '404':
+          description: Не найдена
+
+components:
+  schemas:
+    PasswordResponse:
+      type: object
+      properties:
+        id:           { type: string, format: uuid }
+        passwordName: { type: string }
+        login:        { type: string }
+        password:     { type: string }
+        comment:      { type: string, nullable: true }
+        isActive:     { type: boolean }
+        createdAt:    { type: string, format: date-time }
+
+    CreatePasswordRequest:
+      type: object
+      required: [passwordName, login, password]
+      properties:
+        passwordName: { type: string }
+        login:        { type: string }
+        password:     { type: string }
+        comment:      { type: string, nullable: true }
+
+    UpdatePasswordRequest:
+      type: object
+      properties:
+        passwordName: { type: string }
+        login:        { type: string }
+        password:     { type: string }
+        comment:      { type: string, nullable: true }

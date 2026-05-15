@@ -1,11 +1,13 @@
 package app
 
 import app.config.AppConfig
+import app.csv.CsvImporter
 import app.db.Database
-import app.http.PasswordRoutes
+import app.http.{DocsRoutes, PasswordRoutes}
 import app.repository.PostgresPasswordRepository
 import app.service.PasswordService
 import cats.effect.*
+import cats.syntax.semigroupk.*
 import com.comcast.ip4s.*
 import org.http4s.ember.server.EmberServerBuilder
 import org.http4s.server.middleware.Logger
@@ -25,11 +27,12 @@ object Main extends IOApp.Simple:
     for
       xa <- Database.transactor[IO](cfg.database)
 
-      // Сборка слоёв: repo → service → routes
       repo    = PostgresPasswordRepository[IO](xa)
       service = PasswordService[IO](repo)
-      routes  = PasswordRoutes[IO](service).routes
 
+      _ <- Resource.eval(cfg.csvImportPath.fold(IO.unit)(CsvImporter.run(_, service)))
+
+      routes = PasswordRoutes[IO](service).routes <+> DocsRoutes[IO]().routes
       logged = Logger.httpRoutes(logHeaders = true, logBody = false)(routes)
 
       _ <- EmberServerBuilder
