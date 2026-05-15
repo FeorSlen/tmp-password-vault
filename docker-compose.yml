@@ -16,5 +16,23 @@ services:
       timeout: 5s
       retries: 5
 
+  app:
+    build: .
+    container_name: password-vault-app
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      DB_URL:      jdbc:postgresql://postgres:5432/${POSTGRES_DB:-passwords}
+      DB_USER:     ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - app_logs:/app/logs
+
 volumes:
   postgres_data:
+  app_logs:

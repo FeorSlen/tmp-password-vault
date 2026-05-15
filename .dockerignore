@@ -1,0 +1,9 @@
+target/
+project/target/
+project/project/
+.git/
+.bloop/
+.metals/
+.vscode/
+.idea/
+*.log
