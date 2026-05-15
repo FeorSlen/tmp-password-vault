@@ -2,11 +2,14 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: password-vault-db
-    network_mode: host
+    networks:
+      - internal
     environment:
       POSTGRES_DB:       ${POSTGRES_DB:-passwords}
       POSTGRES_USER:     ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -18,18 +21,28 @@ services:
   app:
     build: .
     container_name: password-vault-app
-    network_mode: host
+    networks:
+      - internal
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
     environment:
-      DB_URL:      jdbc:postgresql://localhost:5432/${POSTGRES_DB:-passwords}
+      DB_URL:      jdbc:postgresql://postgres:5432/${POSTGRES_DB:-passwords}
       DB_USER:     ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       SERVER_HOST: 0.0.0.0
-      SERVER_PORT: ${SERVER_PORT:-8080}
+      SERVER_PORT: 8080
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
       - app_logs:/app/logs
+
+networks:
+  internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.20.0/24
 
 volumes:
   postgres_data:
